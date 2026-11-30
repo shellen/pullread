@@ -4,7 +4,7 @@
 import { mkdtempSync, mkdirSync, writeFileSync } from 'fs';
 import { join } from 'path';
 import { tmpdir } from 'os';
-import { buildInterestProfile, rankForInterests, explainPick, pickOneRead, gatherInterestSignals, titleFromFilename, isImportedDescription } from './interests';
+import { buildInterestProfile, rankForInterests, explainPick, pickOneRead, gatherInterestSignals, titleFromFilename, isImportedDescription, isPastedText } from './interests';
 import type { InterestSignal } from './interests';
 import type { ArticleMeta } from './email';
 
@@ -120,6 +120,26 @@ describe('rankForInterests and the pick', () => {
       art('Trump tariffs: farmers brace for another season'),
     ], p);
     expect(ranked.map(c => c.article.title)).toEqual(['Trump tariffs: farmers brace for another season']);
+  });
+
+  test('a favorite and a finished read of the same article are one source (real Nov 30 case)', () => {
+    const electrek = '2026-11-26-electrek-speculates-on-trump-s-claim-he-protected.md';
+    const p = buildInterestProfile([
+      { text: 'electrek speculates on trump s claim he protected', kind: 'favorite', at: daysAgo(4), source: electrek },
+      { text: 'electrek speculates on trump s claim he protected', kind: 'read', at: daysAgo(4), source: electrek },
+      { text: '# The Actual Reason Why Google Fell Out of the AI Race\n---\ntitle: "The Actual Reason" ... Trump ... policy', kind: 'notebook', at: daysAgo(100), source: 'notebook:a', pasted: true },
+      { text: 'philz coffee reverses pride flag policy after backlash', kind: 'favorite', at: daysAgo(200), source: 'philz.md' },
+    ], now);
+    expect(p.recurring!.has('trump')).toBe(false);
+    expect(p.recurring!.has('policy')).toBe(false);
+    expect(rankForInterests([art('Donald Trump, Foreign-Policy Intellectual')], p)).toEqual([]);
+  });
+
+  test('isPastedText spots pasted articles and clippings, not the reader\u2019s writing', () => {
+    expect(isPastedText('# The Actual Reason Why Google \u201cFell Out\u201d of the AI Race\n---\ntitle: "The Actual Reason"')).toBe(true);
+    expect(isPastedText('Source: https://www.bloomberg.com/news/articles/2026-03-09/china-s-openclaw-tied-stocks')).toBe(true);
+    expect(isPastedText('Links: https://a.com https://b.com https://c.com')).toBe(true);
+    expect(isPastedText('Idea: a co-op model for small papers. Compare with https://example.com')).toBe(false);
   });
 
   test('no signals, no pick', () => {

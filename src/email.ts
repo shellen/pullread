@@ -1313,7 +1313,7 @@ export async function buildRoundup(
           term,
           grounded: !profile.recurring || profile.recurring.has(term),
           from: signals.filter(x => interestTokens(x.text).has(term)).slice(0, 4)
-            .map(x => ({ kind: x.kind, at: x.at?.slice(0, 10), text: x.text.replace(/\s+/g, ' ').slice(0, 100) })),
+            .map(x => ({ kind: x.pasted ? `${x.kind} (pasted)` : x.kind, at: x.at?.slice(0, 10), text: x.text.replace(/\s+/g, ' ').slice(0, 100) })),
         })),
         skipped: { seen: seen.size, copies: inWindowSkips, olderCopies: skippedNow() - inWindowSkips },
         sampleNotes: signals.filter(x => x.kind === 'note').sort((a, b) => b.text.length - a.text.length)

@@ -20,6 +20,25 @@ export interface InterestSignal {
   kind: SignalKind;
   /** When the reader made this signal (ISO). Undated signals don't fade. */
   at?: string;
+  /**
+   * What it's about (an article's filename, a notebook entry), so a favorite
+   * and a finished read of the same article count as one source of interest.
+   */
+  source?: string;
+  /** Text pasted in (an article, a link with its blurb) rather than the reader's own words. */
+  pasted?: boolean;
+}
+
+/**
+ * A Notebook entry that is pasted material, not the reader's writing: an
+ * article with frontmatter, a "Source: https://…" clipping, or several links.
+ * Real Notebook, Nov 30: "# The Actual Reason Why Google… --- title: …" and
+ * "Source: https://www.bloomberg.com/news/…".
+ */
+export function isPastedText(text: string): boolean {
+  if (/^---\s*$[\s\S]*?^title:/m.test(text) || /^\s*-{3}\s+title:/m.test(text) || /\btitle:\s*["']/.test(text)) return true;
+  if (/^\s*source:\s*https?:\/\//im.test(text)) return true;
+  return (text.match(/https?:\/\//g) || []).length >= 3;
 }
 
 /** How much one signal of each kind counts. Explicit watches count most. */
@@ -131,14 +150,14 @@ export async function gatherInterestSignals(opts: GatherOptions): Promise<{ sign
       // interest, and the one read kept picking other outlets' copies of it.
       if (full.highlights.length || data.annotations.length || data.isFavorite) engaged.add(filename);
       for (const h of full.highlights as Array<{ text?: string; note?: string; createdAt?: string }>) {
-        if (h.text) signals.push({ text: `${h.text} ${h.note || ''}`, kind: 'highlight', at: h.createdAt });
+        if (h.text) signals.push({ text: `${h.text} ${h.note || ''}`, kind: 'highlight', at: h.createdAt, source: filename });
       }
       for (const a of data.annotations as Array<{ note?: string; anchorText?: string; createdAt?: string }>) {
-        if (a.note || a.anchorText) signals.push({ text: `${a.note || ''} ${a.anchorText || ''}`, kind: 'note', at: a.createdAt });
+        if (a.note || a.anchorText) signals.push({ text: `${a.note || ''} ${a.anchorText || ''}`, kind: 'note', at: a.createdAt, source: filename });
       }
-      if (data.isFavorite) signals.push({ text: title, kind: 'favorite', at: mtime });
+      if (data.isFavorite) signals.push({ text: title, kind: 'favorite', at: mtime, source: filename });
       for (const t of data.tags || []) {
-        if (t && !/^(classicbooks|gutenberg)$/i.test(t)) signals.push({ text: t.replace(/[-_]/g, ' '), kind: 'tag', at: mtime });
+        if (t && !/^(classicbooks|gutenberg)$/i.test(t)) signals.push({ text: t.replace(/[-_]/g, ' '), kind: 'tag', at: mtime, source: filename });
       }
     }
   } catch {
@@ -153,7 +172,7 @@ export async function gatherInterestSignals(opts: GatherOptions): Promise<{ sign
     const cutoff = new Date(Date.now() - 60 * 86_400_000).toISOString();
     for (const [filename, rec] of Object.entries(loadReading(configDir).articles)) {
       read.add(filename);
-      if (rec.finished && rec.finished >= cutoff) signals.push({ text: titleFromFilename(filename), kind: 'read', at: rec.finished });
+      if (rec.finished && rec.finished >= cutoff) signals.push({ text: titleFromFilename(filename), kind: 'read', at: rec.finished, source: filename });
     }
   } catch {}
 
@@ -165,9 +184,11 @@ export async function gatherInterestSignals(opts: GatherOptions): Promise<{ sign
     const path = join(configDir, 'notebooks.json');
     if (existsSync(path)) {
       const books = JSON.parse(readFileSync(path, 'utf-8')) as Record<string, { content?: string; updatedAt?: string; notes?: Array<{ content?: string; createdAt?: string; updatedAt?: string }> }>;
-      for (const nb of Object.values(books)) {
-        for (const n of nb.notes || []) if (n.content?.trim()) signals.push({ text: n.content, kind: 'notebook', at: n.updatedAt || n.createdAt });
-        if (nb.content?.trim()) signals.push({ text: nb.content.slice(0, 4000), kind: 'notebook', at: nb.updatedAt });
+      for (const [id, nb] of Object.entries(books)) {
+        (nb.notes || []).forEach((n, i) => {
+          if (n.content?.trim()) signals.push({ text: n.content, kind: 'notebook', at: n.updatedAt || n.createdAt, source: `notebook:${id}:${i}`, pasted: isPastedText(n.content) });
+        });
+        if (nb.content?.trim()) signals.push({ text: nb.content.slice(0, 4000), kind: 'notebook', at: nb.updatedAt, source: `notebook:${id}`, pasted: isPastedText(nb.content) });
       }
     }
   } catch {}
@@ -253,10 +274,26 @@ export function buildInterestProfile(signals: InterestSignal[], now = Date.now()
       m.set(sig.kind, (m.get(sig.kind) || 0) + add);
     }
   });
+  // Count distinct sources, not signals: on Nov 30 "trump" counted twice because
+  // the reader favorited and finished the same article.
+  const sourcesOf = new Map<string, Set<string>>();
+  tokenSets.forEach((t, i) => {
+    // Pasted text mentions hundreds of words in passing ("trump" in a pasted
+    // article about Google): it adds weight but never confirms an interest.
+    if (signals[i].pasted) return;
+    const src = signals[i].source || `signal:${i}`;
+    for (const w of t) {
+      if (!sourcesOf.has(w)) sourcesOf.set(w, new Set());
+      sourcesOf.get(w)!.add(src);
+    }
+  });
   const recurring = new Set<string>();
   tokenSets.forEach((t, i) => {
-    const explicit = signals[i].kind !== 'favorite' && signals[i].kind !== 'read';
-    for (const w of t) if (explicit || (df.get(w) || 0) >= 2) recurring.add(w);
+    const sig = signals[i];
+    // The reader's own words (highlights, notes, Notebook writing) and choices
+    // (watches, tags) count on their own; headlines and pasted text need a second source.
+    const explicit = sig.kind !== 'favorite' && sig.kind !== 'read' && !sig.pasted;
+    for (const w of t) if (explicit || (sourcesOf.get(w)?.size || 0) >= 2) recurring.add(w);
   });
   return { weights, sources, counts, recurring };
 }
