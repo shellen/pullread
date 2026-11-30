@@ -1037,6 +1037,10 @@ export interface RoundupResult {
     readCount: number;
     /** Strongest words contributed by each kind of signal. */
     bySource: Record<string, string[]>;
+    /** For the pick's top words: whether each counts as a real interest, and the signals it came from. */
+    evidence: Array<{ term: string; grounded: boolean; from: Array<{ kind: string; at?: string; text: string }> }>;
+    /** Candidates skipped as already seen: copies in the window, and matches to older articles. */
+    skipped: { seen: number; copies: number; olderCopies: number };
   };
 }
 
@@ -1264,7 +1268,7 @@ export async function buildRoundup(
   let oneRead: RoundupResult['oneRead'];
   if (cfg.oneRead && articles.length) {
     try {
-      const { gatherInterestSignals, buildInterestProfile, pickOneRead, titleFromFilename } = await import('./interests');
+      const { gatherInterestSignals, buildInterestProfile, pickOneRead, titleFromFilename, interestTokens } = await import('./interests');
       const { signals, engaged, read } = await gatherInterestSignals({
         outputPath: opts.outputPath || '',
         watches: [...(watchedEntities || [])],
@@ -1279,8 +1283,10 @@ export async function buildRoundup(
       const stories = groupStories(articles);
       const seen = new Set([...engaged, ...read, ...recentPicks(loadReading())]);
       const skip = withOtherCopies(stories, seen);
-      // Copies saved outside the window count too: on Nov 27 the pick was a newer
-      // copy of an Ars Technica article the reader had already finished.
+      const skippedNow = () => articles.filter(a => skip.has(a.filename)).length;
+      const inWindowSkips = skippedNow();
+      // Copies saved outside the window count too (a newer copy of an article
+      // the reader already finished).
       const alreadySeen = storyMatcher([...seen].map(titleFromFilename));
       for (const a of articles) if (!skip.has(a.filename) && alreadySeen(a.title)) skip.add(a.filename);
       const storyOf = new Map<string, number>();
@@ -1303,6 +1309,13 @@ export async function buildRoundup(
             .filter(([, v]) => v > 0).sort((a, b) => b[1] - a[1]).slice(0, 8).map(([t]) => t)])),
         history: history.map(h => ({ date: h.date, title: h.title, opened: h.opened, finished: h.finished })),
         readCount: read.size,
+        evidence: (pick?.terms.slice(0, 3) ?? []).map(term => ({
+          term,
+          grounded: !profile.recurring || profile.recurring.has(term),
+          from: signals.filter(x => interestTokens(x.text).has(term)).slice(0, 4)
+            .map(x => ({ kind: x.kind, at: x.at?.slice(0, 10), text: x.text.replace(/\s+/g, ' ').slice(0, 100) })),
+        })),
+        skipped: { seen: seen.size, copies: inWindowSkips, olderCopies: skippedNow() - inWindowSkips },
         sampleNotes: signals.filter(x => x.kind === 'note').sort((a, b) => b.text.length - a.text.length)
           .filter((_, i, arr) => i === 0 || i === Math.floor(arr.length / 2) || i === arr.length - 1)
           .map(x => `${x.text.length} chars: ${x.text.replace(/\s+/g, ' ').slice(0, 110)}`),

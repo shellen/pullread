@@ -609,6 +609,14 @@ if (command === 'sync') {
       console.log(`  Interest profile: ${sig || 'no signals found'}${o.topInterests.length ? `; strongest: ${o.topInterests.join(', ')}` : ''}`);
       for (const r of o.runnersUp) console.log(`  runner-up [${r.score.toFixed(1)}]: ${r.title.slice(0, 80)} (${r.terms.join(', ')})`);
       for (const [kind, words] of Object.entries(o.bySource)) if (words.length) console.log(`    from ${kind}: ${words.join(', ')}`);
+      if (o.evidence.length) {
+        console.log('  Why the pick matched (each word, and the signals it came from):');
+        for (const e of o.evidence) {
+          console.log(`    "${e.term}" ${e.grounded ? '(counts as an interest)' : '(not an interest on its own)'}`);
+          for (const f of e.from) console.log(`      ${f.kind}${f.at ? ` ${f.at}` : ''}: ${f.text}`);
+        }
+      }
+      console.log(`  Skipped as already seen: ${o.skipped.copies} of today's articles (you've read, favorited or noted them, or a copy), plus ${o.skipped.olderCopies} matching older articles; ${o.skipped.seen} seen articles checked`);
       console.log(`  Reading history: ${o.readCount} article${o.readCount === 1 ? '' : 's'} opened (skipped)${o.readCount === 0 ? ' — open Pull Read once so it can send your history' : ''}`);
       if (o.history.length) {
         const opened = o.history.filter(h => h.opened).length;

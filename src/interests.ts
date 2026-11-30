@@ -77,7 +77,7 @@ export const PROFILE_STOPWORDS = new Set([
   'listen', 'episode', 'review', 'today', 'whether', 'nothing', 'everything', 'anything',
 ]);
 
-function interestTokens(text: string): Set<string> {
+export function interestTokens(text: string): Set<string> {
   const out = new Set<string>();
   for (const t of storyTokens(text)) {
     // Numbers, times ("11pm"), ordinals ("25th"), decades ("1990s") carry no interest.
