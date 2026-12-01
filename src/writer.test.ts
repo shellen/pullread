@@ -305,6 +305,22 @@ describe('generateMarkdown', () => {
   });
 });
 
+describe('generateMarkdown - feed item identity', () => {
+  const article = { title: 'A story', url: 'https://site.example/a', bookmarkedAt: '2026-11-30T12:00:00.000Z', domain: 'site.example', content: 'Body.' };
+
+  test('records the id and original source a feed gave the item', () => {
+    const md = generateMarkdown({ ...article, guid: 'brizzly:s1/a', origin: 'The "Daily" Site' });
+    expect(md).toContain('\nguid: "brizzly:s1/a"\n');
+    expect(md).toContain('\norigin: "The \\"Daily\\" Site"\n');
+  });
+
+  test('writes neither when the feed gave neither', () => {
+    const md = generateMarkdown(article);
+    expect(md).not.toContain('guid:');
+    expect(md).not.toContain('origin:');
+  });
+});
+
 describe('fileSubpath', () => {
   test('derives YYYY/MM/filename from dated filename', () => {
     expect(fileSubpath('2024-01-29-my-article.md')).toBe('2024/01/2024-01-29-my-article.md');
