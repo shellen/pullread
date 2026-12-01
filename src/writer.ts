@@ -52,6 +52,8 @@ export interface ArticleData {
   source?: string;
   commentsUrl?: string;
   commentCount?: number;
+  guid?: string;
+  origin?: string;
 }
 
 export function generateFilename(title: string, bookmarkedAt: string): string {
@@ -140,6 +142,14 @@ domain: ${data.domain}`;
 
   if (data.source) {
     frontmatter += `\nsource: ${data.source}`;
+  }
+
+  if (data.guid) {
+    frontmatter += `\nguid: "${escapeQuotes(data.guid)}"`;
+  }
+
+  if (data.origin) {
+    frontmatter += `\norigin: "${escapeQuotes(data.origin)}"`;
   }
 
   frontmatter += '\n---';

@@ -828,6 +828,36 @@ describe('parseFeed - JSON Feed', () => {
   });
 });
 
+describe('parseFeed - JSON Feed item identity', () => {
+  const feedWith = (item: Record<string, unknown>) => JSON.stringify({
+    version: 'https://jsonfeed.org/version/1.1',
+    title: 'Brizzly timeline',
+    items: [{ url: 'https://site.example/a', title: 'A story', date_published: '2026-11-30T12:00:00.000Z', ...item }],
+  });
+
+  test('keeps the id a feed gives an item', () => {
+    const [entry] = parseFeed(feedWith({ id: 'brizzly:s1/a' }));
+    expect(entry.guid).toBe('brizzly:s1/a');
+  });
+
+  test('keeps the name of the source a Brizzly item came from', () => {
+    const [entry] = parseFeed(feedWith({ id: 'brizzly:s1/a', _brizzly: { source_id: 's1', item_id: 'a', source_title: 'The Site', source_kind: 'rss', kind: 'link' } }));
+    expect(entry.origin).toBe('The Site');
+  });
+
+  test('leaves both unset when the feed does not give them', () => {
+    const [entry] = parseFeed(feedWith({}));
+    expect(entry.guid).toBeUndefined();
+    expect(entry.origin).toBeUndefined();
+  });
+
+  test('ignores an id or source name that is not text', () => {
+    const [entry] = parseFeed(feedWith({ id: 42, _brizzly: { source_title: { name: 'x' } } }));
+    expect(entry.guid).toBeUndefined();
+    expect(entry.origin).toBeUndefined();
+  });
+});
+
 describe('parseFeedTitle - JSON Feed', () => {
   test('extracts title from JSON feed', () => {
     expect(parseFeedTitle(JSON_FEED)).toBe('My JSON Feed');

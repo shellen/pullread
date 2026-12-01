@@ -26,6 +26,10 @@ export interface FeedEntry {
   thumbnail?: string;
   commentsUrl?: string;
   commentCount?: number;
+  /** The id the feed gives this item, which stays the same however often it is fetched. */
+  guid?: string;
+  /** The source an item first came from, when the feed is a timeline gathered from many. */
+  origin?: string;
 }
 
 type FeedType = 'atom' | 'rss' | 'rdf' | 'json';
@@ -210,9 +214,16 @@ function parseJsonFeed(text: string): FeedEntry[] {
       videoEnclosure,
       author: jsonAuthorStr || undefined,
       categories: categories?.length ? categories : undefined,
-      thumbnail
+      thumbnail,
+      guid: plainString(item.id),
+      origin: plainString(item._brizzly?.source_title)
     };
   });
+}
+
+/** A value that is text and not blank, trimmed; anything else is treated as absent. */
+function plainString(value: unknown): string | undefined {
+  return typeof value === 'string' && value.trim() ? value.trim() : undefined;
 }
 
 function parseJsonFeedTitle(text: string): string | null {

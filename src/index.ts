@@ -329,6 +329,8 @@ async function syncFeed(
         source,
         commentsUrl: entry.commentsUrl,
         commentCount: entry.commentCount,
+        guid: entry.guid,
+        origin: entry.origin,
       });
 
       storage.markProcessed({
