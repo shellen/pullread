@@ -3,7 +3,7 @@
 
 import { createServer, IncomingMessage, ServerResponse } from 'http';
 import type { AddressInfo } from 'net';
-import { readFileSync, readdirSync, statSync, existsSync, writeFileSync, mkdirSync, watch, unlinkSync, copyFileSync } from 'fs';
+import { readFileSync, readdirSync, statSync, existsSync, writeFileSync, mkdirSync, watch, unlinkSync, copyFileSync, chmodSync } from 'fs';
 import { join, extname, dirname } from 'path';
 import { exec, execFile, execFileSync } from 'child_process';
 import { homedir } from 'os';
@@ -645,7 +645,9 @@ function saveJsonFile(path: string, data: unknown): void {
   if (!existsSync(dir)) {
     mkdirSync(dir, { recursive: true });
   }
-  writeFileSync(path, JSON.stringify(data, null, 2));
+  // Owner-only: settings.json holds SMTP passwords and LLM API keys
+  writeFileSync(path, JSON.stringify(data, null, 2), { mode: 0o600 });
+  try { chmodSync(path, 0o600); } catch {} // mode is ignored when the file already exists
 }
 
 /** Copy bundled classic books into the output directory and tag them */

@@ -338,6 +338,15 @@ describe('content security policy (#117)', () => {
   });
 });
 
+describe('settings file permissions', () => {
+  const viewerSource = readFileSync(join(__dirname, 'viewer.ts'), 'utf-8');
+
+  test('settings writes are owner-only (0600) — settings.json holds credentials', () => {
+    expect(viewerSource).toMatch(/writeFileSync\(path, JSON\.stringify\(data, null, 2\), \{ mode: 0o600 \}\)/);
+    expect(viewerSource).toMatch(/chmodSync\(path, 0o600\)/);
+  });
+});
+
 describe('sync progress', () => {
   const rootDir = join(__dirname, '..');
 
