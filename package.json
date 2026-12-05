@@ -34,7 +34,7 @@
     "linkedom": "^0.18.12",
     "marked": "^17.0.3",
     "mermaid": "^11.12.3",
-    "nodemailer": "^8.0.1",
+    "nodemailer": "^10.6.3",
     "turndown": "^7.2.2",
     "unpdf": "^1.4.0"
   },
