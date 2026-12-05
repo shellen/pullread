@@ -4,31 +4,42 @@
 /* ── Design tokens ─────────────────────────────────────── */
 
 :root {
-  --paper: #faf8f4;
-  --paper-warm: #f3efe8;
-  --paper-deep: #ece6db;
-  --card: #ffffff;
+  --paper: #f4f1ea;
+  --paper-warm: #ebe6dc;
+  --paper-deep: #e2dccf;
+  --card: #fbfaf6;
 
-  --ink: #1c1917;
-  --ink-secondary: #57534e;
-  --ink-muted: #736d67;
-  --ink-faint: #d6d3d1;
+  --ink: #111111;
+  --ink-secondary: #333333;
+  --ink-muted: #5a5550;
+  --ink-faint: #b8b2a7;
 
-  --accent: #b45535;
-  --accent-hover: #9c4529;
-  --accent-bg: #fef2ee;
+  /* Brand terracotta: the app's logotype box, nothing else. */
+  --brand: #b45535;
 
-  --border: #e7e1d8;
-  --border-light: #f0ece5;
+  /* Two riso inks: blue does the work, orange is a spot color. */
+  --riso-blue: #1d3a9e;
+  --riso-blue-hover: #162d7c;
+  --riso-orange: #f26522;
 
-  --shadow-sm: 0 1px 2px rgba(28, 25, 23, 0.04);
-  --shadow-md: 0 2px 8px rgba(28, 25, 23, 0.08);
+  --accent: var(--riso-blue);
+  --accent-hover: var(--riso-blue-hover);
+  --accent-bg: #e6eaf6;
 
-  --radius: 10px;
-  --radius-lg: 16px;
+  --border: #111111;
+  --border-light: #cfc8bb;
+  --rule: 3px solid var(--ink);
 
-  --font-display: 'Instrument Serif', Georgia, 'Times New Roman', serif;
-  --font-body: 'Work Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  --shadow-sm: 3px 3px 0 var(--ink);
+  --shadow-md: 6px 6px 0 var(--ink);
+
+  --radius: 0;
+  --radius-lg: 0;
+
+  --font-logotype: 'Instrument Serif', Georgia, 'Times New Roman', serif;
+  --font-display: 'Archivo', 'Helvetica Neue', Arial, sans-serif;
+  --font-body: 'Archivo', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, 'SF Mono', Menlo, monospace;
 }
 
 /* ── Reset ─────────────────────────────────────────────── */
@@ -47,10 +58,12 @@ html {
 
 body {
   font-family: var(--font-body);
-  background: var(--paper);
+  background-color: var(--paper);
+  background-image: url('/img/grain.svg');
+  background-size: 240px 240px;
   color: var(--ink);
-  font-size: 15px;
-  line-height: 1.6;
+  font-size: 16px;
+  line-height: 1.55;
   -webkit-font-smoothing: antialiased;
   overflow-x: hidden;
 }
@@ -90,7 +103,7 @@ body {
 }
 
 :focus-visible {
-  outline: 2px solid var(--accent);
+  outline: 3px solid var(--riso-blue);
   outline-offset: 2px;
 }
 
@@ -124,7 +137,7 @@ a:focus-visible,
 }
 
 ::selection {
-  background: var(--accent);
+  background: var(--riso-blue);
   color: var(--paper);
 }
 
@@ -143,11 +156,11 @@ nav {
   left: 0;
   right: 0;
   z-index: 100;
-  background: rgba(250, 248, 244, 0.9);
-  -webkit-backdrop-filter: blur(20px);
-  backdrop-filter: blur(20px);
-  border-bottom: 1px solid var(--border-light);
-  height: 56px;
+  background-color: var(--paper);
+  background-image: url('/img/grain.svg');
+  background-size: 240px 240px;
+  border-bottom: var(--rule);
+  height: 60px;
   padding: 0 clamp(16px, 4vw, 40px);
   display: flex;
   align-items: center;
@@ -157,16 +170,18 @@ nav {
 .nav-brand {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 9px;
   text-decoration: none;
   color: var(--ink);
 }
 
+/* Logotype: the app's sidebar .brand (viewer.css), scaled 1.1x.
+   Box radius is 1/4 of its size, icon 7/12, tracking -0.015em. */
 .nav-logo {
-  width: 26px;
-  height: 26px;
-  background: var(--accent);
-  border-radius: 7px;
+  width: 26.4px;
+  height: 26.4px;
+  background: var(--brand);
+  border-radius: 6.6px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -174,15 +189,16 @@ nav {
 }
 
 .nav-logo svg {
-  width: 15px;
-  height: 15px;
+  width: 15.4px;
+  height: 15.4px;
   color: white;
 }
 
 .nav-wordmark {
-  font-family: var(--font-display);
-  font-size: 19px;
-  letter-spacing: -0.02em;
+  font-family: var(--font-logotype);
+  font-weight: 400;
+  font-size: 22px;
+  letter-spacing: -0.015em;
 }
 
 .nav-links {
@@ -193,18 +209,19 @@ nav {
 }
 
 .nav-links a:not(.btn) {
-  color: var(--ink-secondary);
+  color: var(--ink);
   text-decoration: none;
-  font-size: 13px;
-  font-weight: 500;
+  font-size: 14px;
+  font-weight: 600;
   padding: 6px 12px;
-  border-radius: 8px;
-  transition: color 0.15s, background 0.15s;
+  transition: color 0.15s;
 }
 
 .nav-links a:not(.btn):hover {
-  color: var(--ink);
-  background: var(--paper-warm);
+  color: var(--riso-blue);
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 4px;
 }
 
 /* ── Buttons ───────────────────────────────────────────── */
@@ -212,65 +229,72 @@ nav {
 .btn {
   display: inline-flex;
   align-items: center;
-  gap: 7px;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
   font-family: var(--font-body);
-  font-weight: 600;
-  font-size: 14px;
+  font-weight: 800;
+  font-size: 16px;
   text-decoration: none;
-  border: none;
+  border: 3px solid var(--ink);
   cursor: pointer;
-  border-radius: var(--radius);
-  padding: 10px 22px;
-  transition: all 0.2s ease;
-  letter-spacing: -0.01em;
+  border-radius: 0;
+  padding: 10px 24px;
+  transition: transform 0.12s ease, box-shadow 0.12s ease, background 0.12s ease;
 }
 
+.btn:hover {
+  transform: translate(-2px, -2px);
+}
+
+.btn:active {
+  transform: translate(2px, 2px);
+}
+
+/* Small nav button: solid ink */
 .btn-accent {
-  background: var(--accent);
-  color: white;
-}
-
-.btn-accent:hover {
-  background: var(--accent-hover);
-  transform: translateY(-1px);
-  box-shadow: 0 4px 16px rgba(180, 85, 53, 0.25);
-}
-
-.btn-accent:active {
-  transform: translateY(0);
-}
-
-.btn-dark {
   background: var(--ink);
   color: var(--paper);
 }
 
+.btn-accent:hover {
+  background: var(--riso-blue);
+}
+
+/* Primary call to action: riso blue with a hard print shadow */
+.btn-dark {
+  background: var(--riso-blue);
+  color: #ffffff;
+  box-shadow: var(--shadow-md);
+  min-height: 56px;
+  font-size: 18px;
+  padding: 12px 28px;
+}
+
 .btn-dark:hover {
-  background: #333;
-  transform: translateY(-1px);
-  box-shadow: 0 6px 20px rgba(28, 25, 23, 0.2);
+  background: var(--riso-blue-hover);
+  box-shadow: 8px 8px 0 var(--ink);
 }
 
 .btn-dark:active {
-  transform: translateY(0);
+  box-shadow: 2px 2px 0 var(--ink);
 }
 
 .btn-outline {
   background: var(--card);
   color: var(--ink);
-  border: 1.5px solid var(--border);
+  box-shadow: var(--shadow-sm);
 }
 
 .btn-outline:hover {
-  border-color: var(--ink-faint);
-  transform: translateY(-1px);
-  box-shadow: var(--shadow-md);
+  box-shadow: 5px 5px 0 var(--ink);
 }
 
 .btn-sm {
-  padding: 7px 16px;
-  font-size: 13px;
-  border-radius: 8px;
+  min-height: 40px;
+  padding: 6px 16px;
+  font-size: 14px;
+  border-width: 2px;
 }
 
 .dl-icon {
@@ -283,18 +307,21 @@ nav {
 
 .page-header {
   padding: clamp(110px, 13vw, 140px) clamp(16px, 4vw, 40px) 48px;
-  text-align: center;
-  max-width: 700px;
-  margin: 0 auto;
+  max-width: 720px;
+  margin: 0 auto 40px;
+  border-bottom: var(--rule);
 }
 
 .page-header h1 {
   font-family: var(--font-display);
-  font-size: clamp(32px, 5vw, 52px);
-  font-weight: 400;
-  letter-spacing: -0.03em;
-  line-height: 1.08;
-  margin-bottom: 12px;
+  font-size: clamp(48px, 8vw, 96px);
+  font-weight: 900;
+  font-stretch: 62%;
+  text-transform: uppercase;
+  letter-spacing: -0.01em;
+  line-height: 0.9;
+  margin-bottom: 16px;
+  text-shadow: 4px -3px 0 rgba(242, 101, 34, 0.45);
 }
 
 .page-header p {
@@ -306,25 +333,26 @@ nav {
 /* ── Footer ────────────────────────────────────────────── */
 
 footer {
-  border-top: 1px solid var(--border-light);
+  border-top: var(--rule);
   padding: 32px clamp(16px, 4vw, 40px);
   display: flex;
   align-items: center;
   justify-content: space-between;
   max-width: 1060px;
   margin: 0 auto;
-  font-size: 12.5px;
-  color: var(--ink-muted);
+  font-size: 14px;
+  color: var(--ink-secondary);
 }
 
 footer a {
-  color: var(--ink-secondary);
+  color: var(--ink);
+  font-weight: 600;
   text-decoration: none;
   transition: color 0.15s;
 }
 
 footer a:hover {
-  color: var(--ink);
+  color: var(--riso-blue);
 }
 
 .f-left {
@@ -361,19 +389,21 @@ footer a:hover {
 
 .dl-modal {
   background: var(--card);
-  border-radius: var(--radius-lg);
+  border: var(--rule);
+  border-radius: 0;
   padding: 32px;
   max-width: 400px;
   width: calc(100% - 32px);
-  box-shadow: 0 16px 48px rgba(28, 25, 23, 0.18);
+  box-shadow: 10px 10px 0 var(--ink);
   position: relative;
 }
 
 .dl-modal h3 {
   font-family: var(--font-display);
-  font-size: 22px;
-  font-weight: 400;
-  letter-spacing: -0.02em;
+  font-size: 28px;
+  font-weight: 900;
+  font-stretch: 62%;
+  text-transform: uppercase;
   margin-bottom: 6px;
 }
 
@@ -389,16 +419,17 @@ footer a:hover {
   padding: 10px 14px;
   font-family: var(--font-body);
   font-size: 14px;
-  border: 1.5px solid var(--border);
-  border-radius: var(--radius);
-  background: var(--paper);
+  border: 2px solid var(--ink);
+  border-radius: 0;
+  background: var(--card);
   color: var(--ink);
   outline: none;
   transition: border-color 0.15s;
 }
 
 .dl-modal input[type="email"]:focus {
-  border-color: var(--accent);
+  border-color: var(--riso-blue);
+  outline: 2px solid var(--riso-blue);
 }
 
 .dl-modal .btn {
@@ -417,7 +448,7 @@ footer a:hover {
 }
 
 .dl-modal .checkbox-row input[type="checkbox"] {
-  accent-color: var(--accent);
+  accent-color: var(--riso-blue);
 }
 
 .dl-modal .error {
@@ -434,7 +465,7 @@ footer a:hover {
 }
 
 .dl-modal .success a {
-  color: var(--accent);
+  color: var(--riso-blue);
 }
 
 .dl-modal-close {
@@ -465,9 +496,10 @@ footer a:hover {
 
 .newsletter h3 {
   font-family: var(--font-display);
-  font-size: 26px;
-  font-weight: 400;
-  letter-spacing: -0.02em;
+  font-size: 36px;
+  font-weight: 900;
+  font-stretch: 62%;
+  text-transform: uppercase;
   margin-bottom: 6px;
 }
 
@@ -489,16 +521,17 @@ footer a:hover {
   padding: 10px 14px;
   font-family: var(--font-body);
   font-size: 14px;
-  border: 1.5px solid var(--border);
-  border-radius: var(--radius);
-  background: var(--paper);
+  border: 2px solid var(--ink);
+  border-radius: 0;
+  background: var(--card);
   color: var(--ink);
   outline: none;
   transition: border-color 0.15s;
 }
 
 .newsletter-form input[type="email"]:focus {
-  border-color: var(--accent);
+  border-color: var(--riso-blue);
+  outline: 2px solid var(--riso-blue);
 }
 
 .newsletter-form .newsletter-msg {

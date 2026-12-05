@@ -21,6 +21,11 @@ export default defineConfig({
       port: 7788,
       reuseExistingServer: !process.env.CI,
     },
+    {
+      command: 'bun tests/e2e/serve-site.ts',
+      port: 7797,
+      reuseExistingServer: !process.env.CI,
+    },
   ],
   projects: [
     {

@@ -36,68 +36,195 @@
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Work+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif&family=Archivo:wdth,wght@62..125,400..900&family=IBM+Plex+Mono:wght@400;500&family=Work+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/shared.css">
 <style>
   /* ── Hero ────────────────────────────────────────────── */
 
   .hero {
-    padding: clamp(120px, 16vw, 180px) clamp(16px, 4vw, 40px) 64px;
-    text-align: center;
-    max-width: 780px;
+    position: relative;
+    max-width: 1140px;
     margin: 0 auto;
+    padding: clamp(104px, 13vw, 136px) clamp(16px, 4vw, 40px) 56px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 32px;
+    overflow: hidden;
+  }
+
+  .hero-text {
+    position: relative;
+    z-index: 1;
+    flex: 999 1 540px;
+    min-width: 0;
+  }
+
+  .hero-kicker {
+    font-family: var(--font-mono);
+    font-size: 13px;
+    font-weight: 500;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    margin-bottom: 18px;
   }
 
   .hero h1 {
     font-family: var(--font-display);
-    font-size: clamp(48px, 8vw, 80px);
-    font-weight: 400;
-    line-height: 1.02;
-    letter-spacing: -0.035em;
-    margin-bottom: 20px;
-  }
-
-  .hero h1 em {
-    font-style: italic;
-    color: var(--accent);
+    font-size: clamp(72px, 12vw, 164px);
+    font-weight: 900;
+    font-stretch: 62%;
+    line-height: 0.84;
+    letter-spacing: -0.02em;
+    text-transform: uppercase;
+    text-shadow: 5px -4px 0 rgba(242, 101, 34, 0.45);
+    margin-bottom: 28px;
   }
 
   .hero .subtitle {
-    font-size: clamp(17px, 2.2vw, 20px);
-    color: var(--ink-secondary);
-    max-width: 480px;
-    margin: 0 auto 36px;
-    line-height: 1.6;
+    font-size: clamp(18px, 2.2vw, 21px);
+    font-weight: 500;
+    line-height: 1.4;
+    max-width: 500px;
+    margin-bottom: 32px;
+  }
+
+  .hero-cta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 16px 24px;
   }
 
   .hero-meta {
-    margin-top: 18px;
-    font-size: 13px;
-    color: var(--ink-muted);
+    font-size: 14px;
+    color: var(--ink-secondary);
   }
 
   .hero-meta a {
-    color: var(--ink-muted);
-    text-decoration: underline;
-    text-underline-offset: 2px;
+    color: var(--ink);
+    font-weight: 600;
+    text-underline-offset: 3px;
   }
 
-  .hero-meta a:hover { color: var(--ink-secondary); }
+  .hero-meta a:hover { color: var(--riso-blue); }
 
-  /* ── Showcase ────────────────────────────────────────── */
+  /* Riso icon cycle: feed, Atom, bookmark, Markdown, two inks each */
+  .icon-cycle {
+    flex: 1 1 300px;
+    max-width: 420px;
+    aspect-ratio: 1;
+    overflow: visible;
+  }
+
+  /* No ancestor selectors here: <use> copies live in their own shadow tree,
+     so only rules that match within the glyph itself reach them. */
+  .cycle-glyph { fill: none; stroke: currentColor; stroke-width: 16; stroke-linecap: round; stroke-linejoin: round; }
+  .cycle-glyph .f { fill: currentColor; stroke: none; }
+  .cycle-glyph .thin { stroke-width: 10; }
+  .icon-cycle .ink-o { mix-blend-mode: multiply; }
+  .icon-cycle .ink-o { color: var(--riso-orange); }
+  .icon-cycle .ink-b { color: var(--riso-blue); }
+  .icon-cycle .ph { opacity: 0; transform-box: fill-box; transform-origin: center; animation: icon-show 8s infinite; }
+  .icon-cycle .ph2 { animation-delay: 2s; }
+  .icon-cycle .ph3 { animation-delay: 4s; }
+  .icon-cycle .ph4 { animation-delay: 6s; }
+  .icon-cycle .jit { animation: icon-plate 2s steps(1) infinite; }
+
+  @keyframes icon-show {
+    0% { opacity: 0; transform: scale(0.9); }
+    5% { opacity: 1; transform: none; }
+    22% { opacity: 1; }
+    27%, 100% { opacity: 0; }
+  }
+
+  @keyframes icon-plate {
+    0% { transform: translate(-6px, 5px); }
+    25% { transform: translate(4px, 7px); }
+    50% { transform: translate(-7px, -3px); }
+    75% { transform: translate(-3px, 7px); }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .icon-cycle .ph { animation: none; }
+    .icon-cycle .ph1 { opacity: 1; }
+    .icon-cycle .jit { animation: none; transform: translate(-6px, 5px); }
+  }
+
+  /* ── Product band ────────────────────────────────────── */
+
+  .product-band {
+    position: relative;
+    background-color: var(--paper-warm);
+    border-top: var(--rule);
+    border-bottom: var(--rule);
+    padding: 56px clamp(16px, 4vw, 40px) 72px;
+    overflow: hidden;
+  }
+
+  /* Halftone dots, densest at the lower right */
+  .product-band::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background-image: radial-gradient(circle, var(--ink) 0 2.4px, transparent 2.8px);
+    background-size: 14px 14px;
+    opacity: 0.22;
+    -webkit-mask-image: linear-gradient(125deg, transparent 20%, #000 90%);
+    mask-image: linear-gradient(125deg, transparent 20%, #000 90%);
+    pointer-events: none;
+  }
 
   .showcase {
-    max-width: 1060px;
+    position: relative;
+    max-width: 1100px;
     margin: 0 auto;
-    padding: 0 clamp(16px, 4vw, 40px) 80px;
   }
 
+  .showcase-head {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 8px 24px;
+    margin-bottom: 24px;
+  }
+
+  .showcase-head h2 {
+    font-family: var(--font-display);
+    font-size: clamp(36px, 5vw, 48px);
+    font-weight: 900;
+    font-stretch: 62%;
+    line-height: 1;
+    text-transform: uppercase;
+  }
+
+  .showcase-head p {
+    font-family: var(--font-mono);
+    font-size: 13px;
+    font-weight: 500;
+  }
+
+  /* The product screen keeps the app's own look, not the site's */
   .app-frame {
+    --paper: #faf8f4;
+    --paper-warm: #f3efe8;
+    --card: #ffffff;
+    --ink: #1c1917;
+    --ink-secondary: #57534e;
+    --ink-muted: #736d67;
+    --border-light: #f0ece5;
+    --accent: #b45535;
+    --font-display: 'Instrument Serif', Georgia, 'Times New Roman', serif;
+    --font-body: 'Work Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+    font-family: var(--font-body);
+    font-size: 15px;
+    line-height: 1.6;
+    color: var(--ink);
     background: var(--card);
-    border: 1px solid var(--border);
-    border-radius: var(--radius-lg);
+    border: 3px solid #111111;
+    box-shadow: 12px 12px 0 #111111;
     overflow: hidden;
-    box-shadow: 0 16px 64px rgba(28, 25, 23, 0.10), 0 2px 8px rgba(28, 25, 23, 0.04);
   }
 
   .app-chrome {
@@ -113,7 +240,7 @@
     width: 10px;
     height: 10px;
     border-radius: 50%;
-    background: var(--border);
+    background: #e7e1d8;
   }
 
   /* ── Mock app (3-column reader) ─────────────────────── */
@@ -545,439 +672,400 @@
     min-height: 440px;
   }
 
-  /* ── Trust bar ──────────────────────────────────────── */
+  /* ── Format strip ────────────────────────────────────── */
 
-  .trust {
+  .format-strip {
+    max-width: 1140px;
+    margin: 0 auto;
+    padding: 22px clamp(16px, 4vw, 40px);
+    border-bottom: var(--rule);
     display: flex;
     flex-wrap: wrap;
-    justify-content: center;
-    gap: 10px;
-    max-width: 800px;
-    margin: 0 auto;
-    padding: 0 clamp(16px, 4vw, 40px) 80px;
-  }
-
-  .trust-chip {
-    display: inline-flex;
     align-items: center;
-    gap: 6px;
-    padding: 8px 16px;
-    background: var(--card);
-    border: 1px solid var(--border);
-    border-radius: 24px;
-    font-size: 13px;
-    font-weight: 500;
-    color: var(--ink-secondary);
+    gap: 10px 22px;
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-stretch: 75%;
+    font-size: clamp(20px, 2.6vw, 28px);
+    text-transform: uppercase;
   }
 
-  .trust-chip .chip-icon {
-    width: 15px;
-    height: 15px;
-    opacity: 0.7;
-    flex-shrink: 0;
+  .format-strip .sep { color: var(--riso-blue); }
+
+  .format-strip .md {
+    background: var(--riso-orange);
+    color: var(--ink);
+    padding: 2px 12px;
+    font-family: var(--font-mono);
+    font-stretch: normal;
+    text-transform: none;
   }
 
   /* ── Creator strip ──────────────────────────────────── */
 
   .creator-strip {
-    max-width: 680px;
+    max-width: 1140px;
     margin: 0 auto;
-    padding: 0 clamp(16px, 4vw, 40px) 48px;
+    padding: 32px clamp(16px, 4vw, 40px);
     display: flex;
     align-items: center;
-    gap: 16px;
+    gap: 20px;
+    border-bottom: var(--rule);
   }
 
   .creator-avatar {
-    width: 48px;
-    height: 48px;
-    border-radius: 50%;
-    background: var(--accent);
+    width: 56px;
+    height: 56px;
+    flex-shrink: 0;
+    background: var(--riso-blue);
+    color: #ffffff;
+    font-family: var(--font-display);
+    font-weight: 900;
+    font-stretch: 75%;
+    font-size: 22px;
     display: flex;
     align-items: center;
     justify-content: center;
-    color: white;
-    font-weight: 700;
-    font-size: 18px;
-    flex-shrink: 0;
+    box-shadow: 4px 4px 0 var(--riso-orange);
   }
 
   .creator-text {
-    font-size: 14px;
-    color: var(--ink-secondary);
-    line-height: 1.55;
+    font-size: clamp(17px, 2vw, 20px);
+    font-weight: 500;
+    line-height: 1.45;
   }
 
   .creator-text a {
     color: var(--ink);
-    text-decoration: underline;
-    text-underline-offset: 2px;
+    font-weight: 800;
+    text-underline-offset: 3px;
   }
 
-  .creator-text a:hover { color: var(--accent); }
+  .creator-text a:hover { color: var(--riso-blue); }
 
   /* ── Divider ────────────────────────────────────────── */
 
   .divider {
-    max-width: 1060px;
-    margin: 0 auto;
-    border: none;
-    border-top: 1px solid var(--border-light);
+    display: none;
+  }
+
+  /* ── Section headers ────────────────────────────────── */
+
+  .features-header h2,
+  .ai-header h2,
+  .markdown-header h2,
+  .sources-header h2,
+  .cta h2 {
+    font-family: var(--font-display);
+    font-size: clamp(44px, 6.5vw, 76px);
+    font-weight: 900;
+    font-stretch: 62%;
+    line-height: 0.92;
+    letter-spacing: -0.01em;
+    text-transform: uppercase;
+    margin-bottom: 14px;
+  }
+
+  .features-header p,
+  .markdown-header p,
+  .sources-header p {
+    font-size: 18px;
+    font-weight: 500;
+    max-width: 560px;
+    color: var(--ink-secondary);
   }
 
   /* ── Features grid ──────────────────────────────────── */
 
   .features {
-    max-width: 1060px;
+    max-width: 1140px;
     margin: 0 auto;
-    padding: 80px clamp(16px, 4vw, 40px);
+    padding: 72px clamp(16px, 4vw, 40px);
   }
 
   .features-header {
-    text-align: center;
-    margin-bottom: 48px;
-  }
-
-  .features-header h2 {
-    font-family: var(--font-display);
-    font-size: clamp(30px, 4vw, 42px);
-    font-weight: 400;
-    letter-spacing: -0.03em;
-    line-height: 1.1;
-    margin-bottom: 12px;
-  }
-
-  .features-header p {
-    font-size: 17px;
-    color: var(--ink-secondary);
-    max-width: 500px;
-    margin: 0 auto;
-    line-height: 1.6;
+    margin-bottom: 36px;
   }
 
   .features-grid {
     display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 18px;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1px;
+    background: var(--ink);
+    border-top: var(--rule);
+    border-bottom: var(--rule);
+    counter-reset: feature;
   }
 
   .feature-card {
-    background: var(--card);
-    border: 1px solid var(--border-light);
-    border-radius: var(--radius);
-    padding: 24px;
-    transition: box-shadow 0.25s ease, transform 0.25s ease;
+    background-color: var(--paper);
+    background-image: url('/img/grain.svg');
+    background-size: 240px 240px;
+    padding: 28px 28px 32px;
+    counter-increment: feature;
   }
 
-  .feature-card:hover {
-    box-shadow: 0 8px 24px rgba(28, 25, 23, 0.06);
-    transform: translateY(-2px);
+  .feature-card::before {
+    content: counter(feature, decimal-leading-zero);
+    display: block;
+    font-family: var(--font-display);
+    font-size: 60px;
+    font-weight: 900;
+    font-stretch: 62%;
+    line-height: 1;
+    color: var(--riso-blue);
+    text-shadow: 3px -2px 0 rgba(242, 101, 34, 0.45);
+    margin-bottom: 10px;
   }
 
   .feature-icon {
-    width: 38px;
-    height: 38px;
-    border-radius: 10px;
-    background: var(--accent-bg);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    margin-bottom: 14px;
-    color: var(--accent);
+    display: none;
   }
 
   .feature-card h3 {
-    font-size: 15px;
-    font-weight: 700;
-    margin-bottom: 5px;
-    letter-spacing: -0.01em;
+    font-size: 21px;
+    font-weight: 800;
+    line-height: 1.2;
+    margin-bottom: 6px;
   }
 
   .feature-card p {
-    font-size: 13.5px;
+    font-size: 15.5px;
     color: var(--ink-secondary);
-    line-height: 1.55;
+    line-height: 1.5;
   }
 
   /* ── AI section ─────────────────────────────────────── */
 
   .ai-section {
-    background: var(--ink);
-    color: white;
-    padding: 80px clamp(16px, 4vw, 40px);
+    background-color: var(--riso-blue);
+    color: #f4f1ea;
+    border-top: var(--rule);
+    border-bottom: var(--rule);
+    padding: 72px clamp(16px, 4vw, 40px);
   }
 
   .ai-inner {
-    max-width: 1060px;
+    max-width: 1140px;
     margin: 0 auto;
   }
 
   .ai-header {
-    margin-bottom: 48px;
+    margin-bottom: 36px;
   }
 
   .ai-header h2 {
-    font-family: var(--font-display);
-    font-size: clamp(30px, 4vw, 42px);
-    font-weight: 400;
-    letter-spacing: -0.03em;
-    line-height: 1.1;
-    margin-bottom: 12px;
+    text-shadow: 4px -3px 0 rgba(242, 101, 34, 0.75);
   }
 
   .ai-header p {
-    font-size: 17px;
-    color: rgba(255,255,255,0.55);
-    max-width: 500px;
-    line-height: 1.6;
+    font-size: 18px;
+    font-weight: 500;
+    max-width: 560px;
+    color: #e4e0f2;
   }
 
   .ai-grid {
     display: grid;
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 24px;
   }
 
   .ai-card {
-    background: rgba(255,255,255,0.06);
-    border: 1px solid rgba(255,255,255,0.08);
-    border-radius: var(--radius);
+    border: 2px solid #f4f1ea;
     padding: 28px;
   }
 
   .ai-card h3 {
-    font-size: 18px;
-    font-weight: 700;
+    font-size: 22px;
+    font-weight: 800;
     margin-bottom: 8px;
-    letter-spacing: -0.02em;
   }
 
   .ai-card p {
-    font-size: 14px;
-    color: rgba(255,255,255,0.5);
-    line-height: 1.6;
+    font-size: 15.5px;
+    line-height: 1.5;
+    color: #e4e0f2;
     margin-bottom: 18px;
   }
 
   .badge-row {
     display: flex;
-    gap: 5px;
     flex-wrap: wrap;
-    margin-bottom: 7px;
+    gap: 6px;
+    margin-bottom: 8px;
   }
 
   .badge-row:last-child { margin-bottom: 0; }
 
   .ai-badge {
-    display: inline-flex;
-    align-items: center;
-    padding: 2px 9px;
-    border-radius: 5px;
-    font-size: 11px;
-    font-weight: 600;
-    letter-spacing: 0.01em;
+    font-family: var(--font-mono);
+    font-size: 12px;
+    font-weight: 500;
+    padding: 3px 8px;
+    border: 1px solid rgba(244, 241, 234, 0.6);
+    color: #f4f1ea;
   }
 
-  .ai-badge-gray { background: rgba(255,255,255,0.1); color: rgba(255,255,255,0.5); }
-  .ai-badge-amber { background: rgba(217, 119, 6, 0.15); color: #f59e0b; }
-  .ai-badge-green { background: rgba(34, 197, 94, 0.15); color: #22c55e; }
-  .ai-badge-blue { background: rgba(59, 130, 246, 0.15); color: #3b82f6; }
-  .ai-badge-indigo { background: rgba(168, 85, 247, 0.15); color: #a855f7; }
-  .ai-badge-purple { background: rgba(168, 85, 247, 0.15); color: #c084fc; }
-
-  .search-demo {
-    background: rgba(255,255,255,0.06);
-    border: 1px solid rgba(255,255,255,0.1);
-    border-radius: 8px;
-    padding: 10px 14px;
-    font-family: 'SF Mono', 'Fira Code', 'Consolas', monospace;
-    font-size: 13px;
-    color: rgba(255,255,255,0.65);
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    margin-bottom: 12px;
+  .ai-badge-gray { border-style: dashed; color: #e4e0f2; }
+  .ai-badge-amber, .ai-badge-green, .ai-badge-blue, .ai-badge-indigo, .ai-badge-purple {
+    background: #f4f1ea;
+    color: var(--riso-blue);
+    border-color: #f4f1ea;
   }
-
-  .search-demo svg { flex-shrink: 0; opacity: 0.4; }
 
   .op-tags {
     display: flex;
-    gap: 6px;
     flex-wrap: wrap;
+    gap: 6px;
   }
 
   .op-tag {
+    font-family: var(--font-mono);
+    font-size: 13px;
     padding: 4px 10px;
-    background: rgba(255,255,255,0.06);
-    border: 1px solid rgba(255,255,255,0.1);
-    border-radius: 5px;
-    font-size: 12px;
-    font-family: 'SF Mono', 'Fira Code', 'Consolas', monospace;
-    color: rgba(255,255,255,0.5);
+    border: 1px solid #f4f1ea;
+    color: #f4f1ea;
   }
 
   /* ── Markdown section ───────────────────────────────── */
 
   .markdown-section {
-    max-width: 1060px;
+    max-width: 1140px;
     margin: 0 auto;
-    padding: 80px clamp(16px, 4vw, 40px);
+    padding: 72px clamp(16px, 4vw, 40px);
+    border-bottom: var(--rule);
   }
 
   .markdown-header {
-    margin-bottom: 48px;
+    margin-bottom: 36px;
   }
 
-  .markdown-header h2 {
-    font-family: var(--font-display);
-    font-size: clamp(30px, 4vw, 42px);
-    font-weight: 400;
-    letter-spacing: -0.03em;
-    line-height: 1.1;
-    margin-bottom: 12px;
-  }
-
-  .markdown-header p {
-    font-size: 17px;
-    color: var(--ink-secondary);
-    max-width: 500px;
-    line-height: 1.6;
+  .markdown-header code,
+  .markdown-text code {
+    font-family: var(--font-mono);
+    font-size: 0.9em;
+    background: var(--riso-orange);
+    color: var(--ink);
+    padding: 1px 6px;
   }
 
   .markdown-grid {
     display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 24px;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+    gap: 48px;
     align-items: start;
   }
 
   .markdown-text h3 {
-    font-size: 18px;
-    font-weight: 700;
+    font-size: 24px;
+    font-weight: 800;
     margin-bottom: 10px;
-    letter-spacing: -0.01em;
   }
 
   .markdown-text p {
-    font-size: 15px;
+    font-size: 17px;
     color: var(--ink-secondary);
-    line-height: 1.65;
-    margin-bottom: 12px;
-  }
-
-  .markdown-text code {
-    font-size: 13px;
-    background: rgba(0,0,0,0.05);
-    padding: 2px 6px;
-    border-radius: 4px;
+    margin-bottom: 14px;
   }
 
   .code-block {
     background: var(--card);
-    border: 1px solid var(--border);
-    border-radius: var(--radius);
+    border: var(--rule);
+    box-shadow: 10px 10px 0 var(--ink);
     overflow: hidden;
   }
 
   .code-block-header {
+    font-family: var(--font-mono);
+    font-size: 13px;
+    font-weight: 500;
+    padding: 10px 16px;
+    border-bottom: 2px solid var(--ink);
     background: var(--paper-warm);
-    padding: 8px 14px;
-    font-size: 11px;
-    font-weight: 600;
-    color: var(--ink-muted);
-    border-bottom: 1px solid var(--border-light);
-    text-transform: uppercase;
-    letter-spacing: 0.06em;
   }
 
   .code-block pre {
-    padding: 18px;
-    font-size: 12.5px;
-    line-height: 1.65;
-    font-family: 'SF Mono', 'Fira Code', monospace;
+    font-family: var(--font-mono);
+    font-size: 13.5px;
+    line-height: 1.7;
+    padding: 20px;
     overflow-x: auto;
-    color: var(--ink-muted);
+    color: var(--ink);
   }
 
-  .code-block pre .key { color: var(--accent); }
-  .code-block pre .val { color: #2c5530; }
+  .code-block pre .key { color: var(--riso-blue); font-weight: 500; }
+  .code-block pre .val { color: #8a3b12; }
   .code-block pre .heading { color: var(--ink); font-weight: 600; }
 
   /* ── Sources section ────────────────────────────────── */
 
   .sources-section {
-    max-width: 800px;
+    max-width: 1140px;
     margin: 0 auto;
-    padding: 0 clamp(16px, 4vw, 40px) 80px;
-    text-align: center;
+    padding: 72px clamp(16px, 4vw, 40px);
+    border-bottom: var(--rule);
   }
 
   .sources-header {
-    margin-bottom: 32px;
-  }
-
-  .sources-header h2 {
-    font-family: var(--font-display);
-    font-size: clamp(28px, 3.5vw, 38px);
-    font-weight: 400;
-    letter-spacing: -0.03em;
-    line-height: 1.1;
-    margin-bottom: 10px;
-  }
-
-  .sources-header p {
-    font-size: 16px;
-    color: var(--ink-secondary);
-    line-height: 1.6;
+    margin-bottom: 28px;
   }
 
   .source-pills {
     display: flex;
     flex-wrap: wrap;
-    gap: 8px;
-    justify-content: center;
+    gap: 10px;
   }
 
   .source-pill {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    padding: 8px 16px;
-    background: var(--card);
-    border: 1px solid var(--border);
-    border-radius: 24px;
-    font-size: 13.5px;
+    font-family: var(--font-mono);
+    font-size: 14px;
     font-weight: 500;
-    color: var(--ink-secondary);
-    transition: border-color 0.15s, color 0.15s;
+    padding: 8px 14px;
+    border: 2px solid var(--ink);
+    background: var(--card);
+    transition: background 0.12s, color 0.12s;
   }
 
   .source-pill:hover {
-    border-color: var(--accent);
-    color: var(--accent);
+    background: var(--riso-blue);
+    color: #ffffff;
   }
 
   /* ── CTA section ────────────────────────────────────── */
 
   .cta {
-    text-align: center;
-    padding: 100px clamp(16px, 4vw, 40px) 120px;
+    max-width: 1140px;
+    margin: 0 auto;
+    padding: 80px clamp(16px, 4vw, 40px) 40px;
   }
 
   .cta h2 {
-    font-family: var(--font-display);
-    font-size: clamp(30px, 4.5vw, 48px);
-    font-weight: 400;
-    letter-spacing: -0.035em;
-    line-height: 1.08;
-    margin-bottom: 28px;
+    font-size: clamp(56px, 9vw, 120px);
+    text-shadow: 5px -4px 0 rgba(242, 101, 34, 0.45);
+    margin-bottom: 32px;
   }
 
   .cta-note {
-    margin-top: 16px;
-    font-size: 13px;
-    color: var(--ink-muted);
+    margin-top: 18px;
+    font-size: 14px;
+    color: var(--ink-secondary);
+  }
+
+  .cta-note a {
+    color: var(--ink);
+    font-weight: 600;
+  }
+
+  .newsletter {
+    max-width: 1140px;
+    text-align: left;
+    padding: 24px clamp(16px, 4vw, 40px) 88px;
+  }
+
+  .newsletter-form {
+    margin: 0;
+    max-width: 460px;
   }
 
   /* ── Responsive (page-specific) ─────────────────────── */
@@ -1002,24 +1090,22 @@
       grid-template-columns: 1fr;
     }
 
-    .creator-strip {
-      flex-direction: column;
-      text-align: center;
+    .icon-cycle {
+      max-width: 240px;
     }
   }
 
-  @media (max-width: 480px) {
+  @media (max-width: 560px) {
     .features-grid {
       grid-template-columns: 1fr;
     }
 
-    .trust {
-      gap: 6px;
+    .icon-cycle {
+      display: none;
     }
 
-    .trust-chip {
-      font-size: 12px;
-      padding: 6px 12px;
+    .creator-strip {
+      align-items: flex-start;
     }
   }
 </style>
@@ -1033,7 +1119,7 @@
 <nav>
   <a href="/" class="nav-brand">
     <div class="nav-logo">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
         <rect x="3" y="3" width="15" height="19" rx="2"/>
         <line x1="7" y1="10.5" x2="14" y2="10.5"/>
         <line x1="7" y1="14" x2="12.5" y2="14"/>
@@ -1057,17 +1143,39 @@
 <!-- Hero -->
 <main id="main">
 <section class="hero">
-  <h1>Own what you <em>learn.</em></h1>
+  <div class="hero-text">
+  <p class="hero-kicker">Free &amp; open source &middot; macOS 13+</p>
+  <h1>Own what<br>you learn.</h1>
   <p class="subtitle">Summarize, highlight, listen, and think — all yours, all local. Saved as clean Markdown files.</p>
+  <div class="hero-cta">
   <a href="https://github.com/shellen/pullread/releases/download/latest/PullRead.dmg" class="btn btn-dark">
     <svg class="dl-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
     Download for macOS
   </a>
-  <p class="hero-meta">Free &amp; open source &middot; macOS 13+ &middot; <a href="#" data-gated-download="intel">Intel Mac</a></p>
+  <p class="hero-meta">Also for <a href="#" data-gated-download="intel">Intel Macs</a></p>
+  </div>
+  </div>
+  <svg class="icon-cycle" viewBox="-10 -10 220 220" role="img" aria-label="Feed, Atom, bookmark and Markdown icons, shown in turn">
+    <defs>
+      <g id="g-rss" class="cycle-glyph"><circle class="f" cx="52" cy="148" r="15"/><path d="M40 100 A60 60 0 0 1 100 160"/><path d="M40 55 A105 105 0 0 1 145 160"/></g>
+      <g id="g-atom" class="cycle-glyph"><circle class="f" cx="100" cy="100" r="17"/><ellipse class="thin" cx="100" cy="100" rx="80" ry="30"/><ellipse class="thin" cx="100" cy="100" rx="80" ry="30" transform="rotate(60 100 100)"/><ellipse class="thin" cx="100" cy="100" rx="80" ry="30" transform="rotate(120 100 100)"/></g>
+      <g id="g-book" class="cycle-glyph"><rect x="45" y="25" width="110" height="150" rx="10"/><path class="f" d="M112 25 V88 L128 74 L144 88 V25 Z"/><path d="M65 108 H135 M65 131 H135 M65 154 H108"/></g>
+      <g id="g-md" class="cycle-glyph"><rect class="thin" x="18" y="52" width="164" height="96" rx="14"/><path d="M46 124 V78 L66 100 L86 78 V124"/><path d="M134 78 V122 M114 104 L134 124 L154 104"/></g>
+    </defs>
+    <g class="ph ph1"><g class="ink ink-o jit"><use href="#g-rss"/></g><g class="ink ink-b"><use href="#g-rss"/></g></g>
+    <g class="ph ph2"><g class="ink ink-o jit"><use href="#g-atom"/></g><g class="ink ink-b"><use href="#g-atom"/></g></g>
+    <g class="ph ph3"><g class="ink ink-o jit"><use href="#g-book"/></g><g class="ink ink-b"><use href="#g-book"/></g></g>
+    <g class="ph ph4"><g class="ink ink-o jit"><use href="#g-md"/></g><g class="ink ink-b"><use href="#g-md"/></g></g>
+  </svg>
 </section>
 
 <!-- Showcase -->
+<section class="product-band" aria-labelledby="showcase-title">
 <div class="showcase reveal">
+  <div class="showcase-head">
+    <h2 id="showcase-title">The reader, as it ships</h2>
+    <p>kottke.org &middot; summary by Apple Intelligence &middot; narration 3:42</p>
+  </div>
   <div class="app-frame">
     <div class="app-chrome">
       <span></span><span></span><span></span>
@@ -1272,14 +1380,16 @@
     </div>
   </div>
 </div>
+</section>
 
-<!-- Trust bar -->
-<div class="trust reveal">
-  <span class="trust-chip"><svg class="chip-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.25 12.75V12A2.25 2.25 0 0 1 4.5 9.75h15A2.25 2.25 0 0 1 21.75 12v.75m-8.69-6.44-2.12-2.12a1.5 1.5 0 0 0-1.061-.44H4.5A2.25 2.25 0 0 0 2.25 6v12a2.25 2.25 0 0 0 2.25 2.25h15A2.25 2.25 0 0 0 21.75 18V9a2.25 2.25 0 0 0-2.25-2.25h-5.379a1.5 1.5 0 0 1-1.06-.44Z"/></svg> Local Markdown files</span>
-  <span class="trust-chip"><svg class="chip-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6.042A8.967 8.967 0 0 0 6 3.75c-1.052 0-2.062.18-3 .512v14.25A8.987 8.987 0 0 1 6 18c2.305 0 4.408.867 6 2.292m0-14.25a8.966 8.966 0 0 1 6-2.292c1.052 0 2.062.18 3 .512v14.25A8.987 8.987 0 0 0 18 18a8.967 8.967 0 0 0-6 2.292m0-14.25v14.25"/></svg> Focused reading experience</span>
-  <span class="trust-chip"><svg class="chip-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.813 15.904 9 18.75l-.813-2.846a4.5 4.5 0 0 0-3.09-3.09L2.25 12l2.846-.813a4.5 4.5 0 0 0 3.09-3.09L9 5.25l.813 2.846a4.5 4.5 0 0 0 3.09 3.09L15.75 12l-2.846.813a4.5 4.5 0 0 0-3.09 3.09ZM18.259 8.715 18 9.75l-.259-1.035a3.375 3.375 0 0 0-2.455-2.456L14.25 6l1.036-.259a3.375 3.375 0 0 0 2.455-2.456L18 2.25l.259 1.035a3.375 3.375 0 0 0 2.456 2.456L21.75 6l-1.035.259a3.375 3.375 0 0 0-2.456 2.456ZM16.894 20.567 16.5 21.75l-.394-1.183a2.25 2.25 0 0 0-1.423-1.423L13.5 18.75l1.183-.394a2.25 2.25 0 0 0 1.423-1.423l.394-1.183.394 1.183a2.25 2.25 0 0 0 1.423 1.423l1.183.394-1.183.394a2.25 2.25 0 0 0-1.423 1.423Z"/></svg> Summaries &amp; reviews</span>
-  <span class="trust-chip"><svg class="chip-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m16.862 4.487 1.687-1.688a1.875 1.875 0 1 1 2.652 2.652L6.832 19.82a4.5 4.5 0 0 1-1.897 1.13l-2.685.8.8-2.685a4.5 4.5 0 0 1 1.13-1.897L16.863 4.487Zm0 0L19.5 7.125"/></svg> Highlights &amp; annotations</span>
-  <span class="trust-chip"><svg class="chip-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3v5zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3v5z"/></svg> Podcasts YouTube EPUBs</span>
+<!-- Format strip -->
+<div class="format-strip reveal" aria-label="Feeds, podcasts, YouTube and EPUBs become Markdown files">
+  <span>Feeds</span><span class="sep" aria-hidden="true">/</span>
+  <span>Podcasts</span><span class="sep" aria-hidden="true">/</span>
+  <span>YouTube</span><span class="sep" aria-hidden="true">/</span>
+  <span>EPUBs</span>
+  <span aria-hidden="true">&rarr;</span>
+  <span class="md">.md</span>
 </div>
 
 <!-- Creator strip -->
