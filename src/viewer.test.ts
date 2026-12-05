@@ -318,6 +318,35 @@ bookmarked: 2025-01-15T00:00:00Z
   });
 });
 
+describe('content security policy (#117)', () => {
+  const viewerSource = readFileSync(join(__dirname, 'viewer.ts'), 'utf-8');
+
+  test('viewer HTML ships a Content-Security-Policy', () => {
+    expect(viewerSource).toContain("'Content-Security-Policy':");
+    // The load-bearing directives: no remote scripts, no plugins, no foreign frames beyond YouTube.
+    expect(viewerSource).toContain("script-src 'self' 'unsafe-inline'");
+    expect(viewerSource).toContain("object-src 'none'");
+    expect(viewerSource).toContain('frame-src https://www.youtube.com');
+    // Article assets must stay unrestricted or every remote image/podcast breaks.
+    expect(viewerSource).toContain('img-src * data: blob:');
+    expect(viewerSource).toContain('media-src * data: blob:');
+  });
+
+  test('tauri.conf.json no longer ships csp: null', () => {
+    const conf = JSON.parse(readFileSync(join(__dirname, '..', 'src-tauri', 'tauri.conf.json'), 'utf-8'));
+    expect(conf.app.security.csp).toBeTruthy();
+  });
+});
+
+describe('settings file permissions', () => {
+  const viewerSource = readFileSync(join(__dirname, 'viewer.ts'), 'utf-8');
+
+  test('settings writes are owner-only (0600) — settings.json holds credentials', () => {
+    expect(viewerSource).toMatch(/writeFileSync\(path, JSON\.stringify\(data, null, 2\), \{ mode: 0o600 \}\)/);
+    expect(viewerSource).toMatch(/chmodSync\(path, 0o600\)/);
+  });
+});
+
 describe('sync progress', () => {
   const rootDir = join(__dirname, '..');
 
@@ -1194,9 +1223,8 @@ describe('Email settings persistence', () => {
 
   test('email-settings POST handler persists smtpProvider, frequency, and sendTime2', () => {
     const viewer = readFileSync(join(rootDir, 'src', 'viewer.ts'), 'utf-8');
-    // Find the fields array in the email-settings POST handler
-    const emailSection = viewer.slice(viewer.indexOf("'/api/email-settings'"));
-    const fieldsMatch = emailSection.match(/const fields = \[([^\]]+)\]/);
+    // Find the fields array used by the email-settings POST handler
+    const fieldsMatch = viewer.match(/const EMAIL_SETTINGS_FIELDS = \[([^\]]+)\]/);
     expect(fieldsMatch).toBeTruthy();
     const fields = fieldsMatch![1];
     expect(fields).toContain('smtpProvider');

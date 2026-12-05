@@ -73,11 +73,13 @@ function createSmtpTransport(config: EmailConfig) {
     host: smtp.host,
     port: smtp.port,
     secure: smtp.useTls && smtp.port === 465,
+    // With TLS on and no implicit-TLS port, STARTTLS is mandatory so a
+    // network attacker can't strip it and read the SMTP password.
+    requireTLS: smtp.useTls && smtp.port !== 465,
     auth: {
       user: config.smtpUser,
       pass: config.smtpPass,
     },
-    tls: smtp.useTls ? { rejectUnauthorized: false } : undefined,
   });
 }
 
