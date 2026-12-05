@@ -65,9 +65,10 @@ jobs:
       - name: Setup Bun
         uses: oven-sh/setup-bun@v2
         with:
-          # Pinned: 1.3.12 has a codesign regression that breaks the signed
-          # sidecar build on macOS (oven-sh/bun#29361). Revisit when fixed.
-          bun-version: 1.3.11
+          # Pinned so the signed sidecar build is reproducible. 1.3.12 broke
+          # codesigning (oven-sh/bun#29361, fixed in 1.3.13); verify the
+          # sign-sidecar step in CI before changing this.
+          bun-version: 1.4.5
 
       - name: Setup Rust
         uses: dtolnay/rust-toolchain@stable
