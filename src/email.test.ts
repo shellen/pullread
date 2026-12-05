@@ -626,6 +626,38 @@ describe('groupByCategory section ranking', () => {
   });
 });
 
+describe('SMTP transport security', () => {
+  const { createTransport } = jest.requireMock('nodemailer') as { createTransport: jest.Mock };
+  const lastTransportOptions = () => createTransport.mock.calls[createTransport.mock.calls.length - 1][0];
+
+  test('verifies the server certificate for the Gmail preset', async () => {
+    await expect(sendTestEmail({ ...baseConfig, smtpProvider: 'gmail' })).rejects.toThrow('mock transport');
+    expect(lastTransportOptions().tls?.rejectUnauthorized).not.toBe(false);
+  });
+
+  test('requires STARTTLS on port 587 so the password is never sent in cleartext', async () => {
+    await expect(sendTestEmail({ ...baseConfig, smtpPort: 587, useTls: true })).rejects.toThrow('mock transport');
+    const options = lastTransportOptions();
+    expect(options.secure).toBe(false);
+    expect(options.requireTLS).toBe(true);
+    expect(options.tls?.rejectUnauthorized).not.toBe(false);
+  });
+
+  test('uses implicit TLS on port 465', async () => {
+    await expect(sendTestEmail({ ...baseConfig, smtpPort: 465, useTls: true })).rejects.toThrow('mock transport');
+    const options = lastTransportOptions();
+    expect(options.secure).toBe(true);
+    expect(options.tls?.rejectUnauthorized).not.toBe(false);
+  });
+
+  test('does not force TLS when the user turned it off', async () => {
+    await expect(sendTestEmail({ ...baseConfig, smtpPort: 25, useTls: false })).rejects.toThrow('mock transport');
+    const options = lastTransportOptions();
+    expect(options.secure).toBe(false);
+    expect(options.requireTLS).toBeFalsy();
+  });
+});
+
 describe('sendTestEmail', () => {
   test('throws when custom provider has no host', async () => {
     await expect(sendTestEmail({
