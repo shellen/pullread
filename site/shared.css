@@ -14,15 +14,17 @@
   --ink-muted: #5a5550;
   --ink-faint: #b8b2a7;
 
-  /* Brand terracotta: the app's logotype box. */
-  --accent: #b45535;
-  --accent-hover: #9c4529;
-  --accent-bg: #fef2ee;
+  /* Brand terracotta: the app's logotype box, nothing else. */
+  --brand: #b45535;
 
   /* Two riso inks: blue does the work, orange is a spot color. */
   --riso-blue: #1d3a9e;
   --riso-blue-hover: #162d7c;
   --riso-orange: #f26522;
+
+  --accent: var(--riso-blue);
+  --accent-hover: var(--riso-blue-hover);
+  --accent-bg: #e6eaf6;
 
   --border: #111111;
   --border-light: #cfc8bb;
@@ -178,7 +180,7 @@ nav {
 .nav-logo {
   width: 26.4px;
   height: 26.4px;
-  background: var(--accent);
+  background: var(--brand);
   border-radius: 6.6px;
   display: flex;
   align-items: center;
@@ -305,8 +307,8 @@ nav {
 
 .page-header {
   padding: clamp(110px, 13vw, 140px) clamp(16px, 4vw, 40px) 48px;
-  max-width: 1060px;
-  margin: 0 auto;
+  max-width: 720px;
+  margin: 0 auto 40px;
   border-bottom: var(--rule);
 }
 
