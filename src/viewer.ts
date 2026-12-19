@@ -1,6 +1,7 @@
 // ABOUTME: Local HTTP server for viewing PullRead markdown files
 // ABOUTME: Serves viewer UI and provides API for listing/reading articles
 
+import { oneLine, quoteValue, parseFrontmatterFields } from './frontmatter';
 import { createServer, IncomingMessage, ServerResponse } from 'http';
 import { readFileSync, readdirSync, statSync, existsSync, writeFileSync, mkdirSync, watch, unlinkSync, copyFileSync } from 'fs';
 import { join, extname, dirname } from 'path';
@@ -45,17 +46,8 @@ interface FileMeta {
 }
 
 export function parseFrontmatter(content: string): Record<string, string> {
-  const match = content.match(/^---\n([\s\S]*?)\n---/);
-  if (!match) return {};
-  const meta: Record<string, string> = {};
-  for (const line of match[1].split('\n')) {
-    const idx = line.indexOf(':');
-    if (idx > 0) {
-      const key = line.slice(0, idx).trim();
-      const val = line.slice(idx + 1).trim().replace(/^"(.*)"$/, '$1').replace(/\\"/g, '"');
-      meta[key] = val;
-    }
-  }
+  const meta = parseFrontmatterFields(content);
+  if (!meta) return {};
   // Normalize Defuddle field names to PullRead equivalents
   if (meta.source && !meta.url) meta.url = meta.source;
   if (meta.published && !meta.bookmarked) meta.bookmarked = meta.published;
@@ -345,11 +337,11 @@ function extractEpubContent(epubPath: string, filename: string): string | null {
     }
 
     // Build a markdown-like response with frontmatter
-    const escapeQuotes = (s: string) => s.replace(/"/g, '\\"');
-    let frontmatter = `---\ntitle: "${escapeQuotes(meta.title || filename.replace(/\.epub$/, ''))}"\ndomain: epub\nfeed: books`;
-    if (meta.author) frontmatter += `\nauthor: "${escapeQuotes(meta.author)}"`;
-    if (meta.language) frontmatter += `\nlang: ${meta.language}`;
-    if (meta.description) frontmatter += `\nexcerpt: "${escapeQuotes(meta.description.slice(0, 200))}"`;
+    const q = (s: string) => quoteValue(oneLine(s));
+    let frontmatter = `---\ntitle: ${q(meta.title || filename.replace(/\.epub$/, ''))}\ndomain: epub\nfeed: books`;
+    if (meta.author) frontmatter += `\nauthor: ${q(meta.author)}`;
+    if (meta.language) frontmatter += `\nlang: ${oneLine(meta.language)}`;
+    if (meta.description) frontmatter += `\nexcerpt: ${quoteValue(meta.description.slice(0, 200))}`;
     if (coverImagePath) frontmatter += `\nimage: /api/epub-resource?name=${encFilename}&path=${encodeURIComponent(coverImagePath)}`;
     frontmatter += `\nepub_chapters: ${chapterIndex}`;
     frontmatter += '\n---\n\n';
@@ -710,10 +702,9 @@ function writeSummaryToFile(filePath: string, summary: string, provider?: string
   frontmatter = frontmatter.replace(/\nsummaryModel: .*$/m, '');
 
   // Add summary to frontmatter
-  const escaped = summary.replace(/"/g, '\\"').replace(/\n/g, ' ');
-  frontmatter += `\nsummary: "${escaped}"`;
-  if (provider) frontmatter += `\nsummaryProvider: ${provider}`;
-  if (model) frontmatter += `\nsummaryModel: ${model}`;
+  frontmatter += `\nsummary: ${quoteValue(oneLine(summary))}`;
+  if (provider) frontmatter += `\nsummaryProvider: ${oneLine(provider)}`;
+  if (model) frontmatter += `\nsummaryModel: ${oneLine(model)}`;
 
   writeFileSync(filePath, `${match[1]}${frontmatter}${match[3]}${match[4]}`);
 }
@@ -776,8 +767,7 @@ export async function reprocessFile(filePath: string, options?: { force?: boolea
     const markdown = generateMarkdown(data);
 
     if (meta.summary) {
-      const escaped = meta.summary.replace(/"/g, '\\"').replace(/\n/g, ' ');
-      const withSummary = markdown.replace(/\n---\n/, `\nsummary: "${escaped}"\n---\n`);
+      const withSummary = markdown.replace(/\n---\n/, () => `\nsummary: ${quoteValue(oneLine(meta.summary))}\n---\n`);
       writeFileSync(filePath, withSummary, 'utf-8');
     } else {
       writeFileSync(filePath, markdown, 'utf-8');

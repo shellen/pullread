@@ -5,6 +5,7 @@ import { writeFileSync, readFileSync, existsSync, mkdirSync, readdirSync, statSy
 import { join, dirname, basename, extname, resolve, sep } from 'path';
 import { homedir } from 'os';
 import { Enclosure } from './feed';
+import { oneLine, quoteValue } from './frontmatter';
 
 const ALLOWED_WRITE_DIRS: string[] = [
   resolve(join(homedir(), '.config', 'pullread'))
@@ -76,70 +77,73 @@ export function generateFilename(title: string, bookmarkedAt: string): string {
 }
 
 export function generateMarkdown(data: ArticleData): string {
-  const escapeQuotes = (s: string) => s.replace(/"/g, '\\"');
+  // Every value is either quoted with escapes or forced onto one line, so text
+  // from a feed or a page can't end its line or the frontmatter early.
+  const q = (s: string) => quoteValue(oneLine(s));
+  const raw = (s: string | number) => oneLine(String(s));
 
   let frontmatter = `---
-title: "${escapeQuotes(data.title)}"
-url: ${data.url}
-bookmarked: ${data.bookmarkedAt}
-published: ${data.bookmarkedAt}
-domain: ${data.domain}`;
+title: ${q(data.title)}
+url: ${raw(data.url)}
+bookmarked: ${raw(data.bookmarkedAt)}
+published: ${raw(data.bookmarkedAt)}
+domain: ${raw(data.domain)}`;
 
   if (data.feed) {
-    frontmatter += `\nfeed: ${data.feed}`;
+    frontmatter += `\nfeed: ${raw(data.feed)}`;
   }
 
   if (data.lang) {
-    frontmatter += `\nlang: ${data.lang}`;
+    frontmatter += `\nlang: ${raw(data.lang)}`;
   }
 
   if (data.categories && data.categories.length > 0) {
-    frontmatter += `\ncategories: [${data.categories.map(c => `"${escapeQuotes(c)}"`).join(', ')}]`;
+    frontmatter += `\ncategories: [${data.categories.map(q).join(', ')}]`;
   }
 
   if (data.author) {
-    frontmatter += `\nauthor: "${escapeQuotes(data.author)}"`;
+    frontmatter += `\nauthor: ${q(data.author)}`;
   }
 
   if (data.excerpt) {
-    frontmatter += `\nexcerpt: "${escapeQuotes(data.excerpt)}"`;
+    frontmatter += `\nexcerpt: ${quoteValue(data.excerpt)}`;
   }
 
   if (data.thumbnail) {
-    frontmatter += `\nimage: ${data.thumbnail}`;
+    frontmatter += `\nimage: ${raw(data.thumbnail)}`;
   }
 
   if (data.favicon) {
-    frontmatter += `\nfavicon: ${data.favicon}`;
+    frontmatter += `\nfavicon: ${raw(data.favicon)}`;
   }
 
   if (data.annotation) {
-    frontmatter += `\nannotation: "${escapeQuotes(data.annotation)}"`;
+    frontmatter += `\nannotation: ${quoteValue(data.annotation)}`;
   }
 
   if (data.enclosure) {
-    frontmatter += `\nenclosure_url: ${data.enclosure.url}`;
-    frontmatter += `\nenclosure_type: ${data.enclosure.type}`;
+    frontmatter += `\nenclosure_url: ${raw(data.enclosure.url)}`;
+    frontmatter += `\nenclosure_type: ${raw(data.enclosure.type)}`;
     if (data.enclosure.duration) {
-      frontmatter += `\nenclosure_duration: "${data.enclosure.duration}"`;
+      frontmatter += `\nenclosure_duration: ${q(String(data.enclosure.duration))}`;
     }
   }
 
   if (data.videoEnclosure) {
-    frontmatter += `\nvideo_enclosure_url: ${data.videoEnclosure.url}`;
-    frontmatter += `\nvideo_enclosure_type: ${data.videoEnclosure.type}`;
+    frontmatter += `\nvideo_enclosure_url: ${raw(data.videoEnclosure.url)}`;
+    frontmatter += `\nvideo_enclosure_type: ${raw(data.videoEnclosure.type)}`;
   }
 
   if (data.commentsUrl) {
-    frontmatter += `\ncomments_url: ${data.commentsUrl}`;
+    frontmatter += `\ncomments_url: ${raw(data.commentsUrl)}`;
   }
 
   if (data.commentCount != null) {
-    frontmatter += `\ncomment_count: ${data.commentCount}`;
+    frontmatter += `\ncomment_count: ${raw(data.commentCount)}`;
   }
 
   if (data.source) {
-    frontmatter += `\nsource: ${data.source}`;
+    frontmatter += `\nsource: ${raw(data.source)}`;
   }
 
   frontmatter += '\n---';

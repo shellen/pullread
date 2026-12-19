@@ -1,6 +1,7 @@
 // ABOUTME: CLI entry point for PullRead
 // ABOUTME: Syncs RSS and Atom feeds to markdown files
 
+import { oneLine, quoteValue, decodeValue } from './frontmatter';
 import { readFileSync, writeFileSync, existsSync, mkdirSync, unlinkSync } from 'fs';
 import { join, basename, dirname, resolve } from 'path';
 import { homedir } from 'os';
@@ -649,8 +650,8 @@ if (command === 'sync') {
         continue;
       }
 
-      const titleMatch = content.match(/^title: "?(.*?)"?\s*$/m);
-      const title = titleMatch ? titleMatch[1].slice(0, 50) : file;
+      const titleMatch = content.match(/^title: (.*)$/m);
+      const title = titleMatch ? decodeValue(titleMatch[1]).slice(0, 50) : file;
 
       try {
         process.stdout.write(`  ${title}...`);
@@ -661,8 +662,7 @@ if (command === 'sync') {
         if (fmMatch) {
           let fm = fmMatch[2].replace(/\nsummary: ".*?"$/m, '').replace(/\nsummary: .*$/m, '');
           fm = fm.replace(/\nsummaryProvider: .*$/m, '').replace(/\nsummaryModel: .*$/m, '');
-          const escaped = result.summary.replace(/"/g, '\\"').replace(/\n/g, ' ');
-          fm += `\nsummary: "${escaped}"`;
+          fm += `\nsummary: ${quoteValue(oneLine(result.summary))}`;
           fm += `\nsummaryProvider: ${llmConfig.provider}`;
           fm += `\nsummaryModel: ${result.model}`;
           const { writeFileSync: wf } = require('fs');
