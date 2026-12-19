@@ -1,6 +1,7 @@
 // ABOUTME: Weekly review generation — thematic overview of recently bookmarked articles
 // ABOUTME: Uses configured LLM (or Apple Intelligence) to produce a digest
 
+import { parseFrontmatterFields } from './frontmatter';
 import { readFileSync, writeFileSync, existsSync, mkdirSync } from 'fs';
 import { join, dirname, basename } from 'path';
 import { homedir } from 'os';
@@ -26,18 +27,8 @@ interface ClusterGroup {
 }
 
 function parseFrontmatter(text: string): ArticleMeta | null {
-  const match = text.match(/^---\n([\s\S]*?)\n---/);
-  if (!match) return null;
-
-  const meta: any = {};
-  match[1].split('\n').forEach(line => {
-    const idx = line.indexOf(':');
-    if (idx > 0) {
-      const key = line.slice(0, idx).trim();
-      const val = line.slice(idx + 1).trim().replace(/^"(.*)"$/, '$1');
-      meta[key] = val;
-    }
-  });
+  const meta: any = parseFrontmatterFields(text);
+  if (!meta) return null;
 
   if (!meta.title || !meta.bookmarked) return null;
 

@@ -70,6 +70,26 @@ function foldAccents(s) {
 }
 
 // Frontmatter
+
+// Same rules as decodeValue in src/frontmatter.ts: a quoted value is read as a
+// JSON string, and an older file that escaped only `"` falls back to that rule.
+function decodeFrontmatterValue(raw) {
+  const val = raw.trim();
+  if (val.length < 2 || val[0] !== '"' || val[val.length - 1] !== '"') return val;
+  try {
+    const parsed = JSON.parse(val);
+    if (typeof parsed === 'string') return parsed;
+  } catch (e) {}
+  return val.slice(1, -1).replace(/\\"/g, '"');
+}
+
+// Same rules as quoteValue(oneLine(s)) in src/frontmatter.ts: one line, then
+// JSON string escaping, which is valid YAML. Used for exported frontmatter.
+function yamlQuote(s) {
+  const line = String(s).replace(/[\u0000-\u001f\u007f\u0085\u2028\u2029]+/g, ' ').replace(/ {2,}/g, ' ').trim();
+  return JSON.stringify(line).replace(/\u2028/g, '\\u2028').replace(/\u2029/g, '\\u2029');
+}
+
 function parseFrontmatter(text) {
   const match = text.match(/^---\n([\s\S]*?)\n---\n([\s\S]*)$/);
   if (!match) return { meta: null, body: text };
@@ -78,8 +98,7 @@ function parseFrontmatter(text) {
     const idx = line.indexOf(':');
     if (idx > 0) {
       const key = line.slice(0, idx).trim();
-      const val = line.slice(idx + 1).trim().replace(/^"(.*)"$/, '$1').replace(/\\"/g, '"');
-      meta[key] = val;
+      meta[key] = decodeFrontmatterValue(line.slice(idx + 1));
     }
   });
   if (meta.title) meta.title = stripTags(meta.title);

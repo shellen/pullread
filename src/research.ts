@@ -1,6 +1,7 @@
 // ABOUTME: Knowledge graph storage — initializes and manages the research PDS
 // ABOUTME: Stores entities, mentions, edges, and extraction records in SQLite
 
+import { decodeValue } from './frontmatter';
 import { join, basename, dirname } from 'path';
 import { homedir } from 'os';
 import { readFileSync, mkdirSync } from 'fs';
@@ -406,8 +407,9 @@ ${note.content.slice(0, 4000)}`;
 function parseFrontmatterTitle(text: string): { title: string; body: string } | null {
   const match = text.match(/^---\n([\s\S]*?)\n---\n?([\s\S]*)/);
   if (!match) return null;
-  const titleMatch = match[1].match(/^title:\s*"?(.+?)"?\s*$/m);
-  return { title: titleMatch ? titleMatch[1] : 'Untitled', body: match[2] };
+  const titleMatch = match[1].match(/^title:(.*)$/m);
+  const title = titleMatch ? decodeValue(titleMatch[1]) : '';
+  return { title: title || 'Untitled', body: match[2] };
 }
 
 export async function runBackgroundExtraction(

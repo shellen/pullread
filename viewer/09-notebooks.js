@@ -869,7 +869,7 @@ function exportNotebook() {
 
   // Build YAML frontmatter
   var fm = '---\n';
-  fm += 'title: "' + exportTitle.replace(/"/g, '\\"') + '"\n';
+  fm += 'title: ' + yamlQuote(exportTitle) + '\n';
   fm += 'type: notebook\n';
   if (note && note.createdAt) fm += 'created: ' + note.createdAt.slice(0, 10) + '\n';
   else if (nb.createdAt) fm += 'created: ' + nb.createdAt.slice(0, 10) + '\n';
@@ -877,7 +877,7 @@ function exportNotebook() {
   else if (nb.updatedAt) fm += 'updated: ' + nb.updatedAt.slice(0, 10) + '\n';
   if (nb.tags && nb.tags.length) {
     fm += 'tags:\n';
-    for (var ti = 0; ti < nb.tags.length; ti++) fm += '  - ' + nb.tags[ti] + '\n';
+    for (var ti = 0; ti < nb.tags.length; ti++) fm += '  - ' + yamlQuote(nb.tags[ti]) + '\n';
   }
   // For single-note export, use only that note's sourceArticle; for full notebook, use all
   var exportSources = note && note.sourceArticle ? [note.sourceArticle] : (!note && nb.sources ? nb.sources : []);
@@ -886,7 +886,7 @@ function exportNotebook() {
     for (var si = 0; si < exportSources.length; si++) {
       var f = allFiles.find(function(ff) { return ff.filename === exportSources[si]; });
       var title = f ? f.title : exportSources[si];
-      fm += '  - "' + title.replace(/"/g, '\\"') + '"\n';
+      fm += '  - ' + yamlQuote(title) + '\n';
     }
   }
   fm += '---\n\n';
